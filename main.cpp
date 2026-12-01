@@ -65,7 +65,7 @@ void crawl_directory(const fs::path& path)
         {
             std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ") : get_indentation_styling("\u251C\u2500\u25A0 "))
                       << entry.path().filename().string() 
-                      << std::endl;
+                      << '\n';
 
             directory_nesting_count++;
             total_nesting_count++;
@@ -78,7 +78,7 @@ void crawl_directory(const fs::path& path)
         {
             std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25CB ") : get_indentation_styling("\u251C\u2500\u25CB "))
                       << entry.path().filename().string() 
-                      << std::endl;
+                      << '\n';
         }
 
         is_first_directory = false;
@@ -102,7 +102,7 @@ int main(int argc, char* argv[])
 
         if (!std::filesystem::exists(path))
         {
-            std::cerr << "Cannot open directory " << path << ": No such file or directory" << std::endl; 
+            std::cerr << "Cannot open directory " << path << ": No such file or directory" << '\n'; 
             return 1;
         }
 
@@ -116,7 +116,7 @@ int main(int argc, char* argv[])
 
         if (!std::filesystem::exists(path))
         {
-            std::cerr << "Cannot open directory " << path << ": No such file or directory" << std::endl; 
+            std::cerr << "Cannot open directory " << path << ": No such file or directory" << '\n'; 
             return 1;
         }
 
@@ -124,7 +124,7 @@ int main(int argc, char* argv[])
     }
     else if (args[1] == "traverse")
     {
-        std::cout << "coming soon!!!!" << std::endl;
+        std::cout << "coming soon!!!!" << '\n';
 
         // void traverse_directory(const fs::path& from_path)
     }
@@ -133,11 +133,11 @@ int main(int argc, char* argv[])
         std::cout << "[appname] show - Show all directories and sub-directories \n"
                   << "[appname] showall - Show all directories and sub-directories, hidden dirs included \n"
                   << "[appname] traverse - Show and traverse directories"
-                  << std::endl;
+                  << '\n' ;
     }
     else 
     {
-        std::cerr << "Command of '" << args[1] << "' not recognized. Run <[appname] help> for command list" << std::endl;
+        std::cerr << "Command of '" << args[1] << "' not recognized. Run <[appname] help> for command list" << '\n';
 
         return 1;
     }
