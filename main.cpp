@@ -91,14 +91,21 @@ int main(int argc, char* argv[])
     SetConsoleOutputCP(CP_UTF8);
 #endif
 
-    if (argc < 2) { std::cout  << "No arguments passed. Run <[appname] help> for command list"; return 1;};
+    if (argc < 2) { std::cout  << "No arguments passed. Run <[appname] help> for command list\n"; return 1;};
 
+    // vector (first element, last element)
     const std::vector<std::string_view> args(argv, argv + argc);
 
-    /// TODO:: Handle not passing in second argument after <show> or <showall>
     if (args[1] == "show")
     {
-        fs::path path {args[2]};
+        fs::path path;
+
+        if (args.size() < 3)
+        {
+            std::cout << "Provide path for command '" << args[1] << "'.\n";
+            return 1;
+        }
+        else { path = args[2]; }
 
         if (!std::filesystem::exists(path))
         {
@@ -112,7 +119,14 @@ int main(int argc, char* argv[])
     {
         show_hidden_dirs = true;
 
-        fs::path path {args[2]};
+        fs::path path;
+
+        if (args.size() < 3)
+        {
+            std::cout << "Provide path for command '" << args[1] << "'.\n";
+            return 1;
+        }
+        else { path = args[2]; }
 
         if (!std::filesystem::exists(path))
         {
