@@ -2,8 +2,6 @@
 // making a file tree viewer
 // No AI 
 
-/// TODO: Support hiding . files. Should be the default, then second arg of 'all' displays everything.
-
 /// TODO: (huge) Implement file traversal within terminal. 
 ///   Should use nvim movement keys, 'l' to open directory, 'j' to go back one.
 ///   Activated by some second arg, no recursion here, each termninal refresh is just a loop through current dir level.
