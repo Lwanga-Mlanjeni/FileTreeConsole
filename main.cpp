@@ -144,9 +144,9 @@ int main(int argc, char* argv[])
     }
     else if (args[1] == "help")
     {
-        std::cout << "[appname] show - Show all directories and sub-directories \n"
-                  << "[appname] showall - Show all directories and sub-directories, hidden dirs included \n"
-                  << "[appname] traverse - Show and traverse directories"
+        std::cout << "<appname> show <path> - Show all directories and sub-directories \n"
+                  << "<appname> showall <path>- Show all directories and sub-directories, hidden dirs included \n"
+                  << "<appname> traverse - Show and traverse directories"
                   << '\n' ;
     }
     else 
