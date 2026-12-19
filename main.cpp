@@ -2,6 +2,9 @@
 // making a file tree viewer
 // No AI 
 
+/// TODO: Add param to specify the level of recursive file reading to stop at.
+/// TODO:: Make iterator skip files that it cannot open:
+
 /// TODO: (huge) Implement file traversal within terminal. 
 ///   Should use nvim movement keys, 'l' to open directory, 'j' to go back one.
 ///   Activated by some second arg, no recursion here, each termninal refresh is just a loop through current dir level.
