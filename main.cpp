@@ -56,13 +56,28 @@ std::string get_indentation_styling(const std::string& dir_marker_symbol)
     return repeat_string(indent_styling, directory_nesting_count) + dir_marker_symbol;
 }
 
-void crawl_directory(const fs::path& path)  
+/*
+
+counter
+ 
+crawl_directory 
+    if is_dir and counter <= recur_level
+        counter++
+        crawl_directory 
+    else    
+        print filename
+
+*/
+
+int32_t recursive_depth_counter {0};
+
+void crawl_directory(const fs::path& path, int recur_level)  
 {
     for (const auto& entry : fs::directory_iterator{path})
     {
         if (!show_hidden_dirs && entry.path().filename().string().starts_with('.')) continue;
 
-        if (entry.is_directory())
+        if (entry.is_directory() &&  directory_nesting_count < (recur_level - 1))
         {
             std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ") : get_indentation_styling("\u251C\u2500\u25A0 "))
                       << entry.path().filename().string() 
@@ -71,7 +86,7 @@ void crawl_directory(const fs::path& path)
             directory_nesting_count++;
             total_nesting_count++;
 
-            crawl_directory(entry.path());
+            crawl_directory(entry.path(), 2);
 
             directory_nesting_count--;
         }
@@ -114,7 +129,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path);
+        crawl_directory(path, 2);
     }
     else if (args[1] == "showall")
     {
@@ -135,7 +150,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path);
+        crawl_directory(path, 2);
     }
     else if (args[1] == "traverse")
     {
