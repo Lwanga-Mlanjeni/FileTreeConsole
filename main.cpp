@@ -56,28 +56,15 @@ std::string get_indentation_styling(const std::string& dir_marker_symbol)
     return repeat_string(indent_styling, directory_nesting_count) + dir_marker_symbol;
 }
 
-/*
-
-counter
- 
-crawl_directory 
-    if is_dir and counter <= recur_level
-        counter++
-        crawl_directory 
-    else    
-        print filename
-
-*/
-
 int32_t recursive_depth_counter {0};
 
-void crawl_directory(const fs::path& path, int recur_level)  
+void crawl_directory(const fs::path& path, int32_t recursion_depth)  
 {
     for (const auto& entry : fs::directory_iterator{path})
     {
         if (!show_hidden_dirs && entry.path().filename().string().starts_with('.')) continue;
 
-        if (entry.is_directory() &&  directory_nesting_count < (recur_level - 1))
+        if (entry.is_directory() &&  directory_nesting_count < (recursion_depth - 1))
         {
             std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ") : get_indentation_styling("\u251C\u2500\u25A0 "))
                       << entry.path().filename().string() 
@@ -112,16 +99,24 @@ int main(int argc, char* argv[])
     // vector (first element, last element)
     const std::vector<std::string_view> args(argv, argv + argc);
 
+    // default depth is -1, for "print everything".
+    int32_t recursion_depth {-1};
+
     if (args[1] == "show")
     {
         fs::path path;
 
         if (args.size() < 3)
         {
-            std::cout << "Provide path for command '" << args[1] << "'.\n";
+            std::cerr << "Provide path for command '" << args[1] << "'.\n";
             return 1;
         }
-        else { path = args[2]; }
+        else if (args.size() == 4)
+        {
+            recursion_depth = args[2]; 
+        }
+
+        path = args[3];
 
         if (!std::filesystem::exists(path))
         {
