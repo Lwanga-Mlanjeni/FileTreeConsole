@@ -2,7 +2,6 @@
 // making a file tree viewer
 // No AI 
 
-/// TODO: Add param to specify the level of recursive file reading to stop at.
 /// TODO:: Make iterator skip files that it cannot open:
 
 /// TODO: (huge) Implement file traversal within terminal. 
@@ -22,6 +21,9 @@
 #include <string>
 #include <filesystem>
 #include <vector>
+#include <charconv>
+#include <system_error>
+#include <limits>
 
 // Allows us to properly display Unicode symbols on windows.
 #ifdef _WIN32
@@ -36,8 +38,9 @@ bool show_hidden_dirs = false;
 
 // for styling
 int16_t total_nesting_count{};
+int32_t recursive_depth_counter {0};
 
-std::string repeat_string(std::string_view string, int16_t count)
+std::string repeat_string(std::string_view string, int16_t count) noexcept
 {
     std::string result;
 
@@ -49,22 +52,20 @@ std::string repeat_string(std::string_view string, int16_t count)
     return result;
 }
 
-std::string get_indentation_styling(const std::string& dir_marker_symbol)
+std::string get_indentation_styling(const std::string& dir_marker_symbol) noexcept
 {
     std::string indent_styling = "\u2502" + std::string(3, ' ');
 
     return repeat_string(indent_styling, directory_nesting_count) + dir_marker_symbol;
 }
 
-int32_t recursive_depth_counter {0};
-
-void crawl_directory(const fs::path& path, int32_t recursion_depth)  
+void crawl_directory(const fs::path& path, const int16_t recursion_depth)  
 {
     for (const auto& entry : fs::directory_iterator{path})
     {
         if (!show_hidden_dirs && entry.path().filename().string().starts_with('.')) continue;
 
-        if (entry.is_directory() &&  directory_nesting_count < (recursion_depth - 1))
+        if (entry.is_directory() && directory_nesting_count < (recursion_depth - 1))
         {
             std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ") : get_indentation_styling("\u251C\u2500\u25A0 "))
                       << entry.path().filename().string() 
@@ -73,7 +74,7 @@ void crawl_directory(const fs::path& path, int32_t recursion_depth)
             directory_nesting_count++;
             total_nesting_count++;
 
-            crawl_directory(entry.path(), 2);
+            crawl_directory(entry.path(), recursion_depth);
 
             directory_nesting_count--;
         }
@@ -88,6 +89,16 @@ void crawl_directory(const fs::path& path, int32_t recursion_depth)
     }
 }
 
+[[nodiscard]]
+bool try_convert_string_to_integer(std::string_view string, int16_t& value_to_initialize) noexcept
+{
+    std::from_chars_result conversion_result
+        = std::from_chars(string.data(), string.data() + string.size(), value_to_initialize);
+
+    if (conversion_result.ec == std::errc()) { return true; }
+    else                                     { return false; }
+}
+
 int main(int argc, char* argv[]) 
 {
 #ifdef _WIN32
@@ -99,8 +110,7 @@ int main(int argc, char* argv[])
     // vector (first element, last element)
     const std::vector<std::string_view> args(argv, argv + argc);
 
-    // default depth is -1, for "print everything".
-    int32_t recursion_depth {-1};
+    int16_t recursion_depth { (std::numeric_limits<int16_t>::max)() } ;
 
     if (args[1] == "show")
     {
@@ -113,10 +123,17 @@ int main(int argc, char* argv[])
         }
         else if (args.size() == 4)
         {
-            recursion_depth = args[2]; 
-        }
+            bool is_conversion_success = try_convert_string_to_integer(args[2], recursion_depth);
 
-        path = args[3];
+            if (!is_conversion_success)
+            {
+                std::cerr << "Couldn't parse recursion depth number for '" << args[2] << "': Enter a valid recursion depth number. \n";
+                return 1;
+            }
+
+            path = args[3];
+        }
+        else { path = args[2]; }
 
         if (!std::filesystem::exists(path))
         {
@@ -124,7 +141,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path, 2);
+        crawl_directory(path, recursion_depth);
     }
     else if (args[1] == "showall")
     {
@@ -137,6 +154,18 @@ int main(int argc, char* argv[])
             std::cout << "Provide path for command '" << args[1] << "'.\n";
             return 1;
         }
+        else if (args.size() == 4)
+        {
+            bool is_conversion_success = try_convert_string_to_integer(args[2], recursion_depth);
+
+            if (!is_conversion_success)
+            {
+                std::cerr << "Couldn't parse recursion depth number for '" << args[2] << "': Enter a valid recursion depth number. \n";
+                return 1;
+            }
+
+            path = args[3];
+        }
         else { path = args[2]; }
 
         if (!std::filesystem::exists(path))
@@ -145,7 +174,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path, 2);
+        crawl_directory(path, recursion_depth);
     }
     else if (args[1] == "traverse")
     {
@@ -156,7 +185,9 @@ int main(int argc, char* argv[])
     else if (args[1] == "help")
     {
         std::cout << "<appname> show <path> - Show all directories and sub-directories \n"
+                  << "<appname> show <recursion depth> <path> - Show all directories and sub-directories with a set recursion depth number \n"
                   << "<appname> showall <path>- Show all directories and sub-directories, hidden dirs included \n"
+                  << "<appname> showall <recursion depth> <path>- Show all directories and sub-directories, hidden dirs included, with a set recursion depth number \n"
                   << "<appname> traverse - Show and traverse directories"
                   << '\n' ;
     }
