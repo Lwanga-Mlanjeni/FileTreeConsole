@@ -18,14 +18,11 @@
 
 #include <iostream>
 #include <cstdint>
-#include <string>
 #include <filesystem>
 #include <vector>
-#include <charconv>
-#include <system_error>
 #include <limits>
-
 #include "helper.hpp"
+#include "directory_service.hpp"
 
 // Allows us to properly display Unicode symbols on windows.
 #ifdef _WIN32
@@ -33,52 +30,6 @@
 #endif
 
 namespace fs = std::filesystem;
-
-bool is_first_directory = true;
-bool show_hidden_dirs = false;
-
-int16_t directory_nesting_count {};
-int16_t total_nesting_count {}; // for styling
-
-void crawl_directory(const fs::path& path, const int16_t recursion_depth)  
-{
-    for (const auto& entry : fs::directory_iterator{path})
-    {
-        if (!show_hidden_dirs && entry.path().filename().string().starts_with('.')) continue;
-
-        if (entry.is_directory() && directory_nesting_count < (recursion_depth - 1))
-        {
-            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ", directory_nesting_count) : get_indentation_styling("\u251C\u2500\u25A0 ", directory_nesting_count))
-                      << entry.path().filename().string() 
-                      << '\n';
-
-            directory_nesting_count++;
-            total_nesting_count++;
-
-            crawl_directory(entry.path(), recursion_depth);
-
-            directory_nesting_count--;
-        }
-        else
-        {
-            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25CB ", directory_nesting_count) : get_indentation_styling("\u251C\u2500\u25CB ", directory_nesting_count))
-                      << entry.path().filename().string() 
-                      << '\n';
-        }
-
-        is_first_directory = false;
-    }
-}
-
-[[nodiscard]]
-bool try_convert_string_to_integer(std::string_view string, int16_t& value_to_initialize) noexcept
-{
-    std::from_chars_result conversion_result
-        = std::from_chars(string.data(), string.data() + string.size(), value_to_initialize);
-
-    if (conversion_result.ec == std::errc()) { return true; }
-    else                                     { return false; }
-}
 
 int main(int argc, char* argv[]) 
 {
@@ -91,8 +42,10 @@ int main(int argc, char* argv[])
 
     // vector (first element, last element)
     const std::vector<std::string_view> args(argv, argv + argc);
-
     int16_t recursion_depth { (std::numeric_limits<int16_t>::max)() };
+    bool show_hidden_dirs = false;
+    
+    directory_service dir_service {};
 
     if (args[1] == "show")
     {
@@ -105,7 +58,7 @@ int main(int argc, char* argv[])
         }
         else if (args.size() == 4)
         {
-            bool is_conversion_success = try_convert_string_to_integer(args[2], recursion_depth);
+            bool is_conversion_success = helper::try_convert_string_to_integer(args[2], recursion_depth);
 
             if (!is_conversion_success)
             {
@@ -123,7 +76,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path, recursion_depth);
+        dir_service.crawl_directory(path, recursion_depth, show_hidden_dirs);
     }
     else if (args[1] == "showall")
     {
@@ -138,7 +91,7 @@ int main(int argc, char* argv[])
         }
         else if (args.size() == 4)
         {
-            bool is_conversion_success = try_convert_string_to_integer(args[2], recursion_depth);
+            bool is_conversion_success = helper::try_convert_string_to_integer(args[2], recursion_depth);
 
             if (!is_conversion_success)
             {
@@ -156,7 +109,7 @@ int main(int argc, char* argv[])
             return 1;
         }
 
-        crawl_directory(path, recursion_depth);
+        dir_service.crawl_directory(path, recursion_depth, show_hidden_dirs);
     }
     else if (args[1] == "traverse")
     {
