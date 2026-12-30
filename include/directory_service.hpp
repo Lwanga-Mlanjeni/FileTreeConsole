@@ -12,7 +12,8 @@ class directory_service
     private:
 
     int16_t directory_nesting_count_;
-    int16_t total_nesting_count_; // for styling
+    // for styling
+    int16_t total_nesting_count_;
     bool    is_first_directory_;
 
     public:

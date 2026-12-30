@@ -2,7 +2,6 @@
 #include <cstdint>
 #include <string>
 #include <filesystem>
-
 #include "directory_service.hpp"
 #include "helper.hpp"
 
