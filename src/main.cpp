@@ -2,19 +2,12 @@
 // making a file tree viewer
 // No AI 
 
-/// TODO:: Make iterator skip files that it cannot open:
-
 /// TODO: (huge) Implement file traversal within terminal. 
 ///   Should use nvim movement keys, 'l' to open directory, 'j' to go back one.
 ///   Activated by some second arg, no recursion here, each termninal refresh is just a loop through current dir level.
 ///   Opening directories is just a refresh with dir_iterator of the selected path.
 ///    Perhaps a map is good for this? 
 ///       j & k keys (up and down) (in)(de)crements a counter, l looks up the key of an items path from our map using the counter variable.
-
-//  ftc show "path"
-//  ftc showall "path" (show hidden files)
-//  ftc traverse
-//  ftc help
 
 #include <iostream>
 #include <cstdint>
