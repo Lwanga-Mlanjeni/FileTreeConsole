@@ -25,6 +25,8 @@
 #include <system_error>
 #include <limits>
 
+#include "helper.hpp"
+
 // Allows us to properly display Unicode symbols on windows.
 #ifdef _WIN32
 #include <windows.h>
@@ -32,32 +34,11 @@
 
 namespace fs = std::filesystem;
 
-int16_t directory_nesting_count{};
 bool is_first_directory = true;
 bool show_hidden_dirs = false;
 
-// for styling
-int16_t total_nesting_count{};
-int32_t recursive_depth_counter {0};
-
-std::string repeat_string(std::string_view string, int16_t count) noexcept
-{
-    std::string result;
-
-    result.reserve(string.size() * count);
-
-    for (int16_t i{}; i < count; ++i)
-        result += string;
-
-    return result;
-}
-
-std::string get_indentation_styling(const std::string& dir_marker_symbol) noexcept
-{
-    std::string indent_styling = "\u2502" + std::string(3, ' ');
-
-    return repeat_string(indent_styling, directory_nesting_count) + dir_marker_symbol;
-}
+int16_t directory_nesting_count {};
+int16_t total_nesting_count {}; // for styling
 
 void crawl_directory(const fs::path& path, const int16_t recursion_depth)  
 {
@@ -67,7 +48,7 @@ void crawl_directory(const fs::path& path, const int16_t recursion_depth)
 
         if (entry.is_directory() && directory_nesting_count < (recursion_depth - 1))
         {
-            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ") : get_indentation_styling("\u251C\u2500\u25A0 "))
+            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25A0 ", directory_nesting_count) : get_indentation_styling("\u251C\u2500\u25A0 ", directory_nesting_count))
                       << entry.path().filename().string() 
                       << '\n';
 
@@ -80,7 +61,7 @@ void crawl_directory(const fs::path& path, const int16_t recursion_depth)
         }
         else
         {
-            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25CB ") : get_indentation_styling("\u251C\u2500\u25CB "))
+            std::cout << (is_first_directory ? get_indentation_styling("\u256D\u2500\u25CB ", directory_nesting_count) : get_indentation_styling("\u251C\u2500\u25CB ", directory_nesting_count))
                       << entry.path().filename().string() 
                       << '\n';
         }
@@ -101,6 +82,7 @@ bool try_convert_string_to_integer(std::string_view string, int16_t& value_to_in
 
 int main(int argc, char* argv[]) 
 {
+// for proper UTF-8 character rendering
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
@@ -110,7 +92,7 @@ int main(int argc, char* argv[])
     // vector (first element, last element)
     const std::vector<std::string_view> args(argv, argv + argc);
 
-    int16_t recursion_depth { (std::numeric_limits<int16_t>::max)() } ;
+    int16_t recursion_depth { (std::numeric_limits<int16_t>::max)() };
 
     if (args[1] == "show")
     {
